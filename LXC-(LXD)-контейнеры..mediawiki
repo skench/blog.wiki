@@ -68,6 +68,6 @@ used_by:                         |
   /1.0/containers/...            |
 __________________________________
 
-Элементарные примеры.
+Примеры. Тут идет проброс с wifi интерфейса на ip адрес контейнера, после знака ":" указываем порт.
 iptables -t nat -A PREROUTING -i wlp1s0 -p tcp --dport 80 -j DNAT --to 10.238.253.163:80
 iptables -t nat -A PREROUTING -i wlp1s0 -p udp -m udp --dport 5060 -j DNAT --to 10.238.253.83:5060
