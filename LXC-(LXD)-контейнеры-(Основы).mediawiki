@@ -71,3 +71,57 @@ __________________________________
 Примеры. Тут идет проброс с wifi интерфейса на ip адрес контейнера, после знака ":" указываем порт.
 iptables -t nat -A PREROUTING -i wlp1s0 -p tcp --dport 80 -j DNAT --to 10.238.253.163:80
 iptables -t nat -A PREROUTING -i wlp1s0 -p udp -m udp --dport 5060 -j DNAT --to 10.238.253.83:5060
+
+
+Сеть. 
+Для начала надо узнать какие есть сетевые интерфейсы на вашем ПК. В ОС Ubuntu это можно сделать разными способами, в консоли приведу 2 примера.
+
+Команда:
+ip addres или ip addr show.
+
+Виртуальный сетевой интерфейс выглядит следующим образом "lxdbr0", теперь можем посмотреть сетевые настройки в lxc.
+
+Команда:
+lxc network show lxdbr0
+
+Мы увидим ту же структуру когда редактировали профиль "default" созданный по умолчанию.
+config:
+  ipv4.address: 10.238.253.1/24
+  ipv4.nat: "true"
+  ipv6.address: fd42:e30e:9b8c:4007::1/64
+  ipv6.nat: "true"
+description: ""
+name: lxdbr0
+type: bridge
+used_by:
+- /1.0/containers/test-ubuntu
+- /1.0/containers/python
+- /1.0/containers/nginx
+- /1.0/containers/golang
+- /1.0/containers/...
+- /1.0/containers/...
+- /1.0/containers/...
+managed: true
+status: Created
+locations:
+- none
+
+
+Мы можем создавать собственные сети и именовать их как себе угодно
+Команда:
+lxc network create testbr0
+
+И как было показано выше "lxc network show testbr0" посмотреть информацию о ней.
+Можем сами указать тот диапозон ip адресов который нам интересен выполнив
+Команда:
+lxc network create testbr0 ipv6.address=none ipv4.address=10.0.3.1/24 ipv4.nat=true
+
+Если мы хотим уже существующий контейнер прикрепить к новой сети, выполняем
+Команда:
+lxc network attach my-container testbr0 eth0
+
+
+Полезное свойство - это dhcp аренда, позволяет так же легко изменить ip адрес у контейнера
+Команда:
+lxc config device set "container_name" eth0 ipv4.address 10.0.3.123
+
